@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_2627_51/providers/auth_provider.dart';
 import 'package:flutter_wisata_candi_2627_51/providers/favorite_provider.dart';
-import 'package:flutter_wisata_candi_2627_51/screens/sign_in_screen.dart';
 import 'package:provider/provider.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -86,8 +85,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Text("Nama", style: TextStyle(fontSize: 18 , fontWeight: FontWeight.bold),)
                     ],)
                   ),
-                  const Expanded(
-                    child: Text(' : Rachmadi.', style: TextStyle(fontSize: 18)),
+                  Expanded(
+                    child: Text(
+                      ' : ${auth.fullName}',
+                      style: const TextStyle(fontSize: 18),
+                    ),
                   ),
                   if (auth.isSignedIn) const Icon(Icons.edit)
                 ],
@@ -120,12 +122,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     )
                   : TextButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const SignInScreen(),
-                          ),
-                        );
+                        Navigator.pushNamed(context, '/signin');
                       },
                       child: const Text('Sign In'),
                     )

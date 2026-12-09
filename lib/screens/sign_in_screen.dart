@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_2627_51/providers/auth_provider.dart';
+import 'package:flutter_wisata_candi_2627_51/services/preferences_service.dart';
 import 'package:provider/provider.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -15,6 +16,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   String _errorText = '';
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -23,18 +25,51 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _signIn() {
-    final name = _usernameController.text.trim();
+  Future<void> _signIn() async {
+    final enteredUsername = _usernameController.text.trim();
+    final enteredPassword = _passwordController.text.trim();
 
-    if (name.isEmpty) {
+    if (enteredUsername.isEmpty || enteredPassword.isEmpty) {
       setState(() {
-        _errorText = 'Nama pengguna wajib diisi';
+        _errorText = 'Nama pengguna dan kata sandi wajib diisi';
       });
       return;
     }
 
-    context.read<AuthProvider>().signIn(name);
-    Navigator.pop(context);
+    setState(() {
+      _isLoading = true;
+      _errorText = '';
+    });
+
+    final savedUsername = await PreferencesService.getStringData('username');
+    final savedPassword = await PreferencesService.getStringData('password');
+    final savedFullName =
+        await PreferencesService.getStringData('fullname') ?? '';
+
+    if (!mounted) return;
+
+    if (savedUsername == null ||
+        savedUsername.isEmpty ||
+        savedPassword == null ||
+        savedPassword.isEmpty) {
+      setState(() {
+        _isLoading = false;
+        _errorText = 'Pengguna belum terdaftar. Silakan daftar terlebih dahulu.';
+      });
+      return;
+    }
+
+    if (enteredUsername != savedUsername || enteredPassword != savedPassword) {
+      setState(() {
+        _isLoading = false;
+        _errorText = 'Nama pengguna atau kata sandi tidak sesuai';
+      });
+      return;
+    }
+
+    await context.read<AuthProvider>().signIn(savedFullName, enteredUsername);
+    if (!mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
   }
 
   @override
@@ -84,13 +119,17 @@ class _SignInScreenState extends State<SignInScreen> {
                   //todo 7 Sign In
                   const SizedBox(height: 20),
                   ElevatedButton(
-                    onPressed: _signIn,
-                    child: const Text('Sign In'),
+                    onPressed: _isLoading ? null : _signIn,
+                    child: _isLoading
+                        ? const CircularProgressIndicator()
+                        : const Text('Sign In'),
                   ),
                   //todo 8 Sign Out
                   const SizedBox(height: 20),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/signup');
+                    },
                     child: const Text('Belum punya akun? Daftar di sini'),
                   ),
                 ],

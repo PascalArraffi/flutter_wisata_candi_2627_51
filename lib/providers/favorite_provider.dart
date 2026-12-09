@@ -17,6 +17,15 @@ class FavoriteProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setFavorite(String name, bool isFavorite) {
+    if (isFavorite) {
+      _favorites.add(name);
+    } else {
+      _favorites.remove(name);
+    }
+    notifyListeners();
+  }
+
   void clearAll() {
     _favorites.clear();
     notifyListeners();

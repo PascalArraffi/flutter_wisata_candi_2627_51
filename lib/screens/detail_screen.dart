@@ -2,16 +2,70 @@ import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_2627_51/models/candi.dart';
 import 'package:flutter_wisata_candi_2627_51/providers/favorite_provider.dart';
 import 'package:flutter_wisata_candi_2627_51/screens/profile_screen.dart';
+import 'package:flutter_wisata_candi_2627_51/services/preferences_service.dart';
 import 'package:provider/provider.dart';
 
-class DetailScreen extends StatelessWidget {
+class DetailScreen extends StatefulWidget {
   final Candi candi;
 
   const DetailScreen({super.key, required this.candi});
 
   @override
+  State<DetailScreen> createState() => _DetailScreenState();
+}
+
+class _DetailScreenState extends State<DetailScreen> {
+  bool isFavorite = false;
+  bool isSignedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkSignInStatus();
+    _loadFavoriteStatus();
+  }
+
+  Future<void> _checkSignInStatus() async {
+    final signedIn =
+        await PreferencesService.getBoolData('isSignIn') ?? false;
+    if (!mounted) return;
+    setState(() => isSignedIn = signedIn);
+  }
+
+  Future<void> _loadFavoriteStatus() async {
+    final favorite = await PreferencesService.getBoolData(
+          'favorite_${widget.candi.name}',
+        ) ??
+        false;
+    if (!mounted) return;
+    setState(() => isFavorite = favorite);
+    context.read<FavoriteProvider>().setFavorite(widget.candi.name, favorite);
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (!isSignedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.pushReplacementNamed(context, '/signin');
+      });
+      return;
+    }
+
+    final favoriteStatus = !isFavorite;
+    await PreferencesService.saveBoolData(
+      'favorite_${widget.candi.name}',
+      favoriteStatus,
+    );
+    if (!mounted) return;
+    setState(() => isFavorite = favoriteStatus);
+    context.read<FavoriteProvider>().setFavorite(
+      widget.candi.name,
+      favoriteStatus,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final isFav = context.watch<FavoriteProvider>().isFavorite(candi.name);
+    final candi = widget.candi;
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
@@ -84,12 +138,12 @@ class DetailScreen extends StatelessWidget {
                       ),
                       IconButton(
                         icon: Icon(
-                          isFav ? Icons.favorite : Icons.favorite_border,
-                          color: isFav ? Colors.red : null,
+                          isSignedIn && isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: isSignedIn && isFavorite ? Colors.red : null,
                         ),
-                        onPressed: () {
-                          context.read<FavoriteProvider>().toggle(candi.name);
-                        },
+                        onPressed: _toggleFavorite,
                       ),
                     ],
                   ),

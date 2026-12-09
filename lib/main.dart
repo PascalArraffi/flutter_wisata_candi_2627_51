@@ -5,6 +5,8 @@ import 'package:flutter_wisata_candi_2627_51/screens/favorite_screen.dart';
 import 'package:flutter_wisata_candi_2627_51/screens/home_screen.dart';
 import 'package:flutter_wisata_candi_2627_51/screens/profile_screen.dart';
 import 'package:flutter_wisata_candi_2627_51/screens/search_screen.dart';
+import 'package:flutter_wisata_candi_2627_51/screens/sign_in_screen.dart';
+import 'package:flutter_wisata_candi_2627_51/screens/sign_up_screen.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -30,7 +32,13 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const MainScreen(),
+      initialRoute: '/',
+      routes: {
+        '/': (_) => const MainScreen(),
+        '/homescreen': (_) => const HomeScreen(),
+        '/signin': (_) => const SignInScreen(),
+        '/signup': (_) => const SignUpScreen(),
+      },
     );
   }
 }
